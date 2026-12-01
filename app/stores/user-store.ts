@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 
 export const useUserStore = defineStore('user', () => {
-  return useCrud()
+  return useCrud('user')
 })
 // export const useUserStore = defineStore('user', () => {
 //   const items: Ref<any> = ref()

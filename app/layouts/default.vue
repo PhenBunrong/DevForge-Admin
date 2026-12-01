@@ -6,12 +6,13 @@ const auth = ref(true)
 const isPageLoading = ref(true) // swap for useLoadingIndicator().isLoading in real use
 
 const navItems = [
-  { title: 'Dashboard', icon: 'mdi-package-variant', to: '/dashboard' },
+  { title: 'Dashboard', icon: 'mdi-view-dashboard', to: '/dashboard' },
   { title: 'Product', icon: 'mdi-package-variant', to: '/products' },
   { title: 'Category', icon: 'mdi-shape', to: '/categories' },
-  { title: 'Inventory', icon: 'mdi-invoice-list', to: '/inventories' },
+  { title: 'Inventory', icon: 'mdi-warehouse', to: '/inventories' },
+  { title: 'Posts', icon: 'mdi-newspaper', to: '/posts' },
   { title: 'User', icon: 'mdi-account-group', to: '/users' },
-  { title: 'Test', icon: 'mdi-french-fries', to: '/test' },
+  { title: 'Test', icon: 'mdi-test-tube', to: '/test' },
 ]
 
 const crumbs = [
