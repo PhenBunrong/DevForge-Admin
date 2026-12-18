@@ -1,8 +1,7 @@
-import { get, isObject } from 'lodash-es'
 import { ref, type Ref } from 'vue'
 import { plural } from 'pluralize'
 import type { RouteNamedMap } from 'vue-router/auto-routes'
-import type { CrudRequestOptions, Model, Paginator } from '~/domains/common/interface'
+import type { CrudRequestOptions, ItemResponse, Model, Paginator } from '~/domains/common/interface'
 
 interface ModuleOption {
   moduleName?: string
@@ -13,7 +12,10 @@ interface ModuleOption {
 
 export function useCrud<T extends Model>(moduleOption: string | ModuleOption) {
   const { $httpSanctum } = useNuxtApp()
-  const options = isObject(moduleOption) ? moduleOption : { moduleName: moduleOption, endpoint: moduleOption }
+  const options: ModuleOption = typeof moduleOption === 'string' ? { endpoint: moduleOption } : moduleOption
+  const route = useRoute(options.pathname)
+  const resource = plural(options.endpoint)
+  const loading = ref(false)
 
   const items: Ref<T[]> = ref([])
   const pagination = ref<Paginator>({
@@ -27,30 +29,30 @@ export function useCrud<T extends Model>(moduleOption: string | ModuleOption) {
   })
 
   function getEndpoint() {
-    const params = useRoute(options.pathname).params
     const parent = options.parent ? `${options.parent}/` : ''
-    const endpoint = options.parent && options.pathname ? `${parent}${get(params, 'id')}/` : parent ?? ''
+    const params: Record<string, unknown> = route.params
+    const endpoint = options.parent && options.pathname ? `${parent}${params.id}/` : parent
 
-    return `api/${endpoint}${plural(options.endpoint)}`
+    return `api/${endpoint}${resource}`
   }
 
   async function getItems({ query, options }: CrudRequestOptions = {}) {
-    // const waitName = `${moduleName}:${ALL}`
+    loading.value = true
     try {
-      // waitStart(waitName)
-      console.warn(getEndpoint())
-      const { data, meta } = await $httpSanctum.get(getEndpoint(), { query: { ...query, ...options } })
+      const { data } = await $httpSanctum.get<{ data: Ref<ItemResponse<T[]> | undefined> }>(
+        getEndpoint(),
+        { query: { ...query, ...options } },
+      )
 
-      items.value = data.value.data
-      pagination.value = { ...pagination.value, ...meta.pagination }
+      if (data.value) {
+        items.value = data.value.data
+        pagination.value = { ...pagination.value, ...data.value.meta?.pagination }
+      }
 
       return data
     }
-    catch {
-      //
-    }
     finally {
-      // waitEnd(waitName)
+      loading.value = false
     }
   }
 
@@ -68,5 +70,5 @@ export function useCrud<T extends Model>(moduleOption: string | ModuleOption) {
   //     console.log('Finished fetching items')
   //   }
   // }
-  return { getItems, items, pagination }
+  return { getItems, items, pagination, loading }
 }

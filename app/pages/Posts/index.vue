@@ -6,9 +6,6 @@ definePageMeta({
 })
 
 const store = usePostStore()
-const { fetchItems } = useDatatable({
-  fetchFn: store.getItems(),
-})
 
 const search = ref()
 const headers = [
@@ -22,9 +19,7 @@ const headers = [
 
 store.pagination.items_per_page = 20
 
-onMounted(async () => {
-  fetchItems()
-})
+void store.getItems()
 </script>
 
 <template>
@@ -38,6 +33,7 @@ onMounted(async () => {
         class="bg-transparent"
         :header-props="{ class: 'glass-th' }"
         :items="store.items"
+        :loading="store.loading"
         :items-length="store.pagination.items_length"
       >
         <template #top>

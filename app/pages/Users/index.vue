@@ -6,7 +6,7 @@ definePageMeta({
 })
 
 const store = useUserStore()
-const { fetchItems } = useDatatable({
+const { fetchItemsNow } = useDatatable({
   fetchFn: store.getItems,
 })
 
@@ -18,9 +18,7 @@ const headers = [
   { title: '', key: 'action', sortable: false, align: 'end' as const },
 ]
 
-onMounted(async () => {
-  fetchItems()
-})
+void fetchItemsNow()
 </script>
 
 <template>
@@ -30,6 +28,7 @@ onMounted(async () => {
         v-model:search="search"
         :headers="headers"
         :items="store.items"
+        :loading="store.loading"
         height="calc(100vh - 294px)"
         fixed-header
         hover
