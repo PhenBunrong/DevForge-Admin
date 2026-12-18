@@ -6,7 +6,8 @@ definePageMeta({
 })
 
 const search = ref('')
-const showProductDialog = ref(false)
+// Keep the drawer mounted after its first use so reopening preserves the form.
+const showProductDialog = ref<boolean>()
 
 const headers = [
   { title: 'Image', key: 'image', sortable: false },
@@ -38,7 +39,7 @@ const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: '
 
 <template>
   <div>
-    <ProductFormDialog v-model="showProductDialog" />
+    <LazyProductFormDialog v-if="showProductDialog !== undefined" v-model="showProductDialog" />
     <VCard class="glass products-panel" flat>
       <VDataTable
         v-model:search="search"

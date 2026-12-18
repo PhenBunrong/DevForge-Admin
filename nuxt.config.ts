@@ -4,6 +4,9 @@ export default defineNuxtConfig({
   modules: ['vuetify-nuxt-module', '@nuxt/eslint', 'nuxt-auth-sanctum', '@pinia/nuxt', '@vueuse/nuxt/module'],
   ssr: false,
   devtools: { enabled: true },
+  app: {
+    pageTransition: { name: 'page', mode: 'out-in' },
+  },
   css: ['~/assets/scss/app.scss'],
   runtimeConfig: {
     public: {
@@ -15,6 +18,14 @@ export default defineNuxtConfig({
     },
   },
   compatibilityDate: '2025-07-15',
+  vite: {
+    optimizeDeps: { include: ['pluralize'] },
+    server: {
+      warmup: {
+        clientFiles: ['./layouts/*.vue', './pages/auth/login.vue', './pages/dashboard.vue', './pages/*/index.vue'],
+      },
+    },
+  },
   eslint: {
     checker: true,
     config: {

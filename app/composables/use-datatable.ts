@@ -35,5 +35,5 @@ export function useDatatable(payload: any = {}) {
 
   const fetchItems = useDebounceFn(fetchData, 300, { maxWait: 3000 })
 
-  return { fetchItems }
+  return { fetchItems, fetchItemsNow: fetchData }
 }

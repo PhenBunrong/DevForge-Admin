@@ -1,5 +1,5 @@
 <template>
   <VApp>
-    <NuxtPage />
+    <slot />
   </VApp>
 </template>
