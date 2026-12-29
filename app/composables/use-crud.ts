@@ -10,12 +10,13 @@ interface ModuleOption {
   pathname?: keyof RouteNamedMap
 }
 
-export function useCrud<T extends Model>(moduleOption: string | ModuleOption) {
-  const { $httpSanctum } = useNuxtApp()
+export function useCrud<T extends Model, Input extends object = Partial<T>>(moduleOption: string | ModuleOption) {
+  const client = useSanctumClient()
   const options: ModuleOption = typeof moduleOption === 'string' ? { endpoint: moduleOption } : moduleOption
   const route = useRoute(options.pathname)
   const resource = plural(options.endpoint)
   const loading = ref(false)
+  const listError = ref(false)
 
   const items: Ref<T[]> = ref([])
   const pagination = ref<Paginator>({
@@ -38,37 +39,38 @@ export function useCrud<T extends Model>(moduleOption: string | ModuleOption) {
 
   async function getItems({ query, options }: CrudRequestOptions = {}) {
     loading.value = true
+    listError.value = false
+    const data = shallowRef<ItemResponse<T[]>>()
     try {
-      const { data } = await $httpSanctum.get<{ data: Ref<ItemResponse<T[]> | undefined> }>(
-        getEndpoint(),
-        { query: { ...query, ...options } },
-      )
-
-      if (data.value) {
-        items.value = data.value.data
-        pagination.value = { ...pagination.value, ...data.value.meta?.pagination }
-      }
-
-      return data
+      data.value = await client<ItemResponse<T[]>>(getEndpoint(), { query: { ...query, ...options } })
+      items.value = data.value.data
+      pagination.value = { ...pagination.value, ...data.value.meta?.pagination }
+    }
+    catch {
+      listError.value = true
     }
     finally {
       loading.value = false
     }
+    return data
   }
 
-  // async function getItems() {
-  //   try {
-  //     // const { data} = useSanctumFetch<any[]>('/api/users')
-  //     const { data } = await $httpSanctum.get('/api/posts')
+  async function getItem(id: NonNullable<T['id']>) {
+    const { data } = await client<ItemResponse<T>>(`${getEndpoint()}/${id}`)
+    return data
+  }
 
-  //     items.value = data ?? []
-  //   }
-  //   catch {
-  //     //
-  //   }
-  //   finally {
-  //     console.log('Finished fetching items')
-  //   }
-  // }
-  return { getItems, items, pagination, loading }
+  function createItem(body: Input) {
+    return client<ItemResponse<T>>(getEndpoint(), { method: 'POST', body })
+  }
+
+  function updateItem(id: NonNullable<T['id']>, body: Input) {
+    return client<ItemResponse<T>>(`${getEndpoint()}/${id}`, { method: 'PUT', body })
+  }
+
+  function deleteItem(id: NonNullable<T['id']>) {
+    return client(`${getEndpoint()}/${id}`, { method: 'DELETE' })
+  }
+
+  return { getItems, getItem, createItem, updateItem, deleteItem, items, pagination, loading, listError }
 }

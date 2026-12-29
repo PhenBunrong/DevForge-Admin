@@ -37,7 +37,7 @@ interface Meta {
 }
 export interface ItemResponse<T> {
   data: T
-  meta: Meta
+  meta?: Meta
 }
 export interface DataOptions {
   groupBy: string[]
